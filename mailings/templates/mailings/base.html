@@ -3,44 +3,52 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Управление Рассылками{% endblock %}</title>
-    <!-- Подключаем Bootstrap 5 CDN -->
-    <link href="https://jsdelivr.net" rel="stylesheet">
+    <title>{% block title %}Mailing CRM{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css">
 </head>
 <body class="bg-light">
 
     <!-- Навигационная панель -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 shadow-sm">
         <div class="container">
-            <a class="navbar-brand" href="#">📨 Mailing CRM</a>
+            <a class="navbar-brand fw-bold" href="{% url 'mailings:mailing_list' %}">Mailing CRM</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Главная</a>
+                        <a class="nav-link" href="{% url 'mailings:mailing_list' %}">Рассылки</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Рассылки</a>
+                        <a class="nav-link" href="{% url 'mailings:message_list' %}">Сообщения</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#">Клиенты</a>
+                        <a class="nav-link" href="{% url 'clients:client_list' %}">Получатели</a>
                     </li>
                 </ul>
-                <span class="navbar-text text-white me-3">Логин: Admin</span>
             </div>
         </div>
     </nav>
 
-    <!-- Основной контент страницы -->
-    <div class="container">
-        {% block content %}
-        <!-- Здесь будет отображаться контент дочерних шаблонов -->
-        {% endblock %}
+    <!-- Блок вывода системных уведомлений (Django Messages) -->
+    {% if messages %}
+    <div class="container mb-3">
+        {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% else %}warning{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+            </div>
+        {% endfor %}
     </div>
+    {% endif %}
 
-    <!-- Подключаем Bootstrap JS для работы кнопок и анимаций -->
-    <script src="https://jsdelivr.net"></script>
+    <!-- Основной контент страницы -->
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -72,11 +72,14 @@ class Mailing(models.Model):
 
     def save(self, *args, **kwargs):
         """Переопределяет метод сохранения, чтобы принудительно запускать валидацию clean()"""
-        self.full_clean()  # Этот метод автоматически вызывает clean()
+        self.full_clean()
         super().save(*args, **kwargs)
 
     def update_status(self):
         """Проверяет текущее время, вычисляет актуальный статус и сохраняет его в БД при изменении"""
+        if not self.pk:
+            return
+
         now = timezone.now()
         new_status = self.status
 
@@ -89,8 +92,8 @@ class Mailing(models.Model):
             new_status = "Завершена"
 
         if new_status != self.status:
+            Mailing.objects.filter(pk=self.pk).update(status=new_status)
             self.status = new_status
-            self.save(update_fields=["status"])
 
     def __str__(self):
         return f"Рассылка #{self.id} ({self.status})"

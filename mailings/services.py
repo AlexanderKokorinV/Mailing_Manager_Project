@@ -5,7 +5,7 @@ from django.utils import timezone
 from mailings.models import Mailing, MailingLog
 
 
-def execute_mailng(mailing: Mailing) -> tuple[bool, str]:
+def execute_mailing(mailing: Mailing) -> tuple[bool, str]:
     """Выполняет отправку писем по рассылке с фиксацией истории попыток"""
 
     now = timezone.now()

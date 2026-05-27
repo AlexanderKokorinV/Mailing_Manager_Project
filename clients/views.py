@@ -22,7 +22,7 @@ class ClientCreateView(CreateView):
     model = Client
     fields = ["name", "email", "comment"]
     template_name = "clients/client_form.html"
-    success_url = reverse_lazy("client_list")
+    success_url = reverse_lazy("clients:client_list")
 
 
 class ClientUpdateView(UpdateView):
@@ -30,12 +30,12 @@ class ClientUpdateView(UpdateView):
     model = Client
     fields = ["name", "email", "comment"]
     template_name = "clients/client_form.html"
-    success_url = reverse_lazy("client_list")
+    success_url = reverse_lazy("clients:client_list")
 
 
 class ClientDeleteView(DeleteView):
     """Контроллер для удаления данных о клиенте"""
     model = Client
     template_name = "clients/client_confirm_delete.html"
-    success_url = reverse_lazy("client_list")
+    success_url = reverse_lazy("clients:client_list")
 

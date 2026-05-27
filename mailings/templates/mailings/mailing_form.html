@@ -1,0 +1,45 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}Форма рассылки{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a href="{% url 'mailings:mailing_list' %}" class="text-decoration-none">← Отмена</a>
+        </div>
+        
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white fw-bold">
+                {% if object %}Редактирование рассылки #{{ object.id }}{% else %}Создание новой рассылки{% endif %}
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Рендерим поля формы через стили Bootstrap вручную для аккуратности -->
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                            <div class="form-text text-muted">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% for error in field.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="mt-4 pt-2 border-top text-end">
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Скрипт, который автоматически добавляет нужные Bootstrap-классы к полям ввода Django формы -->
+
+{% endblock %}
