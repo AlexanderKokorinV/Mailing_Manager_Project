@@ -1,3 +1,99 @@
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+
 from django.db import models
 
+from clients.models import Client
+
+
 # Create your models here.
+
+class Message(models.Model):
+    """Модель для представления сообщения"""
+    subject = models.CharField(max_length=255, verbose_name="Тема письма")
+    body = models.TextField(verbose_name="Тело письма")
+
+    class Meta:
+        verbose_name = "Сообщение"
+        verbose_name_plural = "Сообщения"
+
+    def __str__(self):
+        return self.subject
+
+class Mailing(models.Model):
+    """Модель для реализации рассылок"""
+    STATUS_CHOICES = [
+        ("Создана", "Создана"),
+        ("Запущена", "Запущена"),
+        ("Завершена", "Завершена"),
+    ]
+
+    start_time = models.DateTimeField(verbose_name="Дата и время начала отправки")
+    end_time = models.DateTimeField(verbose_name="Дата и время окончания отправки")
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="Создана",
+        verbose_name="Статус"
+    )
+
+    message = models.ForeignKey(
+        Message,
+        on_delete=models.CASCADE,
+        related_name="mailings",
+        verbose_name="Сообщение"
+    )
+    recipients = models.ManyToManyField(
+        Client,
+        related_name="mailings",
+        verbose_name="Получатели"
+    )
+
+    class Meta:
+        verbose_name = "Рассылка"
+        verbose_name_plural = "Рассылки"
+
+    def clean(self):
+        """Валидация дат перед сохранением в базу данных"""
+        super().clean()
+
+        # Проверка 1: start_time не может быть в прошлом
+        if self.start_time and self.start_time < timezone.now():
+            raise ValidationError({
+                "start_time": "Дата и время начала отправки не могут быть в прошлом."
+            })
+
+        # Проверка 2: start_time должен быть раньше end_time
+        if self.start_time and self.end_time and self.start_time >= self.end_time:
+            raise ValidationError({
+                "end_time": "Дата окончания рассылки должна быть строго позже даты начала."
+            })
+
+    def save(self, *args, **kwargs):
+        """Переопределяет метод сохранения, чтобы принудительно запускать валидацию clean()"""
+        self.full_clean()  # Этот метод автоматически вызывает clean()
+        super().save(*args, **kwargs)
+
+    def update_status(self):
+        """Проверяет текущее время, вычисляет актуальный статус и сохраняет его в БД при изменении"""
+        now = timezone.now()
+        new_status = self.status
+
+        # Вычисляем новый статус на основе времени
+        if now < self.start_time:
+            new_status = "Создана"
+        elif self.start_time <= now <= self.end_time:
+            new_status = "Запущена"
+        else:
+            new_status = "Завершена"
+
+        if new_status != self.status:
+            self.status = new_status
+            self.save(update_fields=["status"])
+
+    def __str__(self):
+        return f"Рассылка #{self.id} ({self.status})"
+
+
+

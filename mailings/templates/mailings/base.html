@@ -1,10 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Управление Рассылками{% endblock %}</title>
+    <!-- Подключаем Bootstrap 5 CDN -->
+    <link href="https://jsdelivr.net" rel="stylesheet">
 </head>
-<body>
+<body class="bg-light">
 
+    <!-- Навигационная панель -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="#">📨 Mailing CRM</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Главная</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Рассылки</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Клиенты</a>
+                    </li>
+                </ul>
+                <span class="navbar-text text-white me-3">Логин: Admin</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Основной контент страницы -->
+    <div class="container">
+        {% block content %}
+        <!-- Здесь будет отображаться контент дочерних шаблонов -->
+        {% endblock %}
+    </div>
+
+    <!-- Подключаем Bootstrap JS для работы кнопок и анимаций -->
+    <script src="https://jsdelivr.net"></script>
 </body>
 </html>

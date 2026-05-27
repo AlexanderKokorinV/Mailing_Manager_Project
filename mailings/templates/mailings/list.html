@@ -1,10 +1,44 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends 'mailings/base.html' %}
 
-</body>
-</html>
+{% block title %}Список рассылок{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Мои рассылки</h2>
+    <a href="{% url 'mailing_create' %}" class="btn btn-primary">+ Создать рассылку</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Тема письма</th>
+                    <th>Дата создания</th>
+                    <th class="text-center">Получатели</th>
+                    <th class="text-end">Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mailing in object_list %}
+                <tr>
+                    <td><strong>{{ mailing.subject }}</strong></td>
+                    <td>{{ mailing.created_at|date:"d.m.Y H:i" }}</td>
+                    <td class="text-center"><span class="badge bg-secondary">{{ mailing.clients.count }}</span></td>
+                    <td class="text-end">
+                        <!-- Кнопка мгновенного запуска -->
+                        <a href="{% url 'send_mailing' mailing.pk %}" class="btn btn-success btn-sm me-2">🚀 Запустить</a>
+                        <a href="#" class="btn btn-outline-primary btn-sm">Редактировать</a>
+                        <a href="#" class="btn btn-outline-danger btn-sm">Удалить</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-muted">Рассылок пока нет. Создайте первую!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
