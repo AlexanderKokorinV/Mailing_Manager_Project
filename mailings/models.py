@@ -96,4 +96,31 @@ class Mailing(models.Model):
         return f"Рассылка #{self.id} ({self.status})"
 
 
+class MailingLog(models.Model):
+    """Модель для отслеживания попыток рассылки"""
+    STATUS_CHOICES = [
+        ("Успешно", "Успешно"),
+        ("Не успешно", "Не успешно")
+    ]
+
+    attempt_time = models.DateTimeField(auto_now_add=True, verbose_name="Дата и время попытки")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, verbose_name="Статус")
+    server_response = models.TextField(blank=True, null=True, verbose_name="Ответ почтового сервера")
+
+    mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE, related_name="logs", verbose_name="Рассылка")
+
+    class Meta:
+        verbose_name = "Попытка рассылки"
+        verbose_name_plural = "Попытки рассылок"
+        ordering = ["-attempt_time"]
+
+
+    def __str__(self):
+        return f"Попытка {self.id} -> Рассылка #{self.mailing.id} ({self.status})"
+
+
+
+
+
+
 

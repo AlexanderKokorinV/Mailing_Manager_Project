@@ -1,3 +1,95 @@
-from django.shortcuts import render
+from django.urls import reverse_lazy
+from django.views.generic import ListView, DetailView, UpdateView, CreateView, DeleteView
+from .models import Message, Mailing
 
 # Create your views here.
+
+# -----CRUD для сообщений
+class MessageListView(ListView):
+    """Контроллер для списка сообщений"""
+    model = Message
+    template_name = "mailings/message_list.html"
+    context_object_name = "messages"
+
+class MessageDetailView(DetailView):
+    """Контроллер для отображения сообщения"""
+    model = Message
+    template_name = "mailings/message_detail.html"
+
+class MessageCreateView(CreateView):
+    """Контроллер для создания сообщения"""
+    model = Message
+    fields = ["subject", "body"]
+    template_name = "mailings/message_form.html"
+    success_url = reverse_lazy("message_list")
+
+
+
+class MessageUpdateView(UpdateView):
+    """Контроллер для редактирования сообщения"""
+    model = Message
+    fields = ["subject", "body"]
+    template_name = "mailings/message_form.html"
+    success_url = reverse_lazy("message_list")
+
+class MessageDeleteView(DeleteView):
+    """Контроллер для удаления сообщения"""
+    model = Message
+    template_name = "mailings/message_confirm_delete.html"
+    success_url = reverse_lazy("message_list")
+
+
+# -----CRUD для рассылок
+class MailingListView(ListView):
+    """Контроллер для списка рассылок"""
+    model = Mailing
+    template_name = "mailings/mailing_list.html"
+    context_object_name = "mailings"
+
+    def get_queryset(self):
+        """Обновление статуса рассылок при открытии списка"""
+        queryset = super().get_queryset()
+        for mailing in queryset:
+            mailing.update_status()
+        return queryset
+
+class MailingDetailView(DetailView):
+    """Контроллер для детальной информации о рассылке"""
+    model = Mailing
+    template_name = "mailings/mailing_detail.html"
+    context_object_name = "mailing"
+
+    def get_object(self, queryset=None):
+        """Обновление статуса рассылки при просмотре"""
+        obj = super().get_object()
+        obj.update_status()
+        return obj
+
+class MailingCreateView(CreateView):
+    """Контроллер для создания рассылки"""
+    model = Mailing
+    fields = ["start_time", "end_time", "message", "recipients"]
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("mailing_list")
+
+class MailingUpdateView(UpdateView):
+    """Контроллер для обновления рассылки"""
+    model = Mailing
+    fields = ["start_time", "end_time", "message", "recipients"]
+    template_name = "mailings/mailing_form.html"
+    success_url = reverse_lazy("mailing_list")
+
+class MailingDeleteView(DeleteView):
+    """Контроллер для удаления рассылки"""
+    model = Mailing
+    template_name = "mailings/mailing_confirm_delete.html"
+    success_url = reverse_lazy("mailing_list")
+
+
+
+
+
+
+
+
+
