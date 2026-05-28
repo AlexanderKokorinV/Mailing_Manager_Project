@@ -2,8 +2,9 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
-from django.views.generic import ListView, DetailView, UpdateView, CreateView, DeleteView
+from django.views.generic import ListView, DetailView, UpdateView, CreateView, DeleteView, TemplateView
 
+from clients.models import Client
 from .forms import MailingForm
 from .models import Message, Mailing
 from .services import execute_mailing
@@ -84,6 +85,31 @@ class MailingDeleteView(DeleteView):
     model = Mailing
     template_name = "mailings/mailing_confirm_delete.html"
     success_url = reverse_lazy("mailings:mailing_list")
+
+class HomeView(TemplateView):
+    """Контроллер главной страницы со сводной статистикой"""
+    template_name = "mailings/home.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        now = timezone.now()
+
+        # Общее количество всех созданных рассылок
+        context["total_mailings"] = Mailing.objects.count()
+
+        # Количество активных рассылок
+        context["active_mailings"] = Mailing.objects.filter(
+            start_time__lte=now,
+            end_time__gte=now,
+            status="Запущена",
+        ).count()
+
+        # Количество уникальных получателей
+        context["total clients"] = Client.objects.count()
+
+        return context
+
+
 
 
 def trigger_mailing(request, pk):

@@ -1,13 +1,17 @@
 from django.urls import path
 
 from mailings.views import MailingListView, MailingDetailView, MailingUpdateView, MailingCreateView, MailingDeleteView, \
-    trigger_mailing, MessageListView, MessageDetailView, MessageCreateView, MessageUpdateView, MessageDeleteView
+    trigger_mailing, MessageListView, MessageDetailView, MessageCreateView, MessageUpdateView, MessageDeleteView, \
+    HomeView
 
 app_name = "mailings"
 
 urlpatterns = [
+    # Главная страница
+    path("", HomeView.as_view(), name="home"),
+
     # Рассылки
-    path("", MailingListView.as_view(), name="mailing_list"),
+    path("mailings/", MailingListView.as_view(), name="mailing_list"),
     path("<int:pk>/", MailingDetailView.as_view(), name="mailing_detail"),
     path("create/", MailingCreateView.as_view(), name="mailing_create"),
     path("<int:pk>/update/", MailingUpdateView.as_view(), name="mailing_update"),
