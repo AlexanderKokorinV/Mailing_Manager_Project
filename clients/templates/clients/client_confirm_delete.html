@@ -1,0 +1,24 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}Удаление получателя{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 border-top border-danger border-4">
+            <div class="card-body text-center py-4">
+                <h3 class="h5 card-title text-danger mb-3">Удаление получателя</h3>
+                <p class="card-text text-muted mb-4">
+                    Вы уверены, что хотите полностью удалить пользователя <strong>{{ object.full_name }}</strong> ({{ object.email }})?<br>
+                    <span class="text-muted small">Он будет автоматически исключен из списков адресатов во всех запланированных кампаниях рассылок.</span>
+                </p>
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger px-4 me-2 shadow-sm">Да, удалить</button>
+                    <a href="{% url 'clients:client_list' %}" class="btn btn-outline-secondary px-4">Отмена</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

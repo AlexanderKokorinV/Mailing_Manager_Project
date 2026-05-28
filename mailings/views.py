@@ -3,6 +3,8 @@ from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import ListView, DetailView, UpdateView, CreateView, DeleteView
+
+from .forms import MailingForm
 from .models import Message, Mailing
 from .services import execute_mailing
 
@@ -66,14 +68,14 @@ class MailingDetailView(DetailView):
 class MailingCreateView(CreateView):
     """Контроллер для создания рассылки"""
     model = Mailing
-    fields = ["start_time", "end_time", "message", "recipients"]
+    form_class = MailingForm
     template_name = "mailings/mailing_form.html"
     success_url = reverse_lazy("mailings:mailing_list")
 
 class MailingUpdateView(UpdateView):
     """Контроллер для обновления рассылки"""
     model = Mailing
-    fields = ["start_time", "end_time", "message", "recipients"]
+    form_class = MailingForm
     template_name = "mailings/mailing_form.html"
     success_url = reverse_lazy("mailings:mailing_list")
 

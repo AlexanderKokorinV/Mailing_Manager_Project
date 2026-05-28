@@ -1,0 +1,48 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}Редактирование сообщения{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a href="{% url 'mailings:message_list' %}" class="text-decoration-none">← Отмена</a>
+        </div>
+        
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white fw-bold">
+                {% if object %}Редактирование сообщения #{{ object.id }}{% else %}Создание нового сообщения{% endif %}
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">{{ field.label }}</label>
+                        {{ field }}
+                        {% for error in field.errors %}
+                            <div class="invalid-feedback d-block">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="mt-4 pt-2 border-top text-end">
+                        <button type="submit" class="btn btn-primary px-4 shadow-sm">Сохранить шаблон</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Скрипт автоматической интеграции классов Bootstrap 5
+    document.querySelectorAll('input').forEach(el => el.classList.add('form-control'));
+    document.querySelectorAll('textarea').forEach(el => {
+        el.classList.add('form-control');
+        el.setAttribute('rows', '8');
+        el.setAttribute('placeholder', 'Введите текст вашего письма здесь...');
+    });
+</script>
+{% endblock %}

@@ -6,7 +6,7 @@ from mailings.models import Mailing, MailingLog
 
 
 def execute_mailing(mailing: Mailing) -> tuple[bool, str]:
-    """Выполняет отправку писем по рассылке с фиксацией истории попыток"""
+    """Выполняет отправку писем по рассылке с фиксацией истории попыток через BATCH"""
 
     now = timezone.now()
 
@@ -22,6 +22,8 @@ def execute_mailing(mailing: Mailing) -> tuple[bool, str]:
     success_count = 0
     failed_count = 0
 
+    logs_batch = []
+
     for client in recipients:
         try:
             result = send_mail(
@@ -34,30 +36,34 @@ def execute_mailing(mailing: Mailing) -> tuple[bool, str]:
 
             if result:
                 # Успешная отправка
-                MailingLog.objects.create(
+                logs_batch.append(MailingLog(
                     mailing=mailing,
                     status = "Успешно",
                     server_response=f"Письмо успешно отправлено на адрес {client.email}.",
-                )
+                ))
 
                 success_count += 1
             else:
                 # Сервер принял, но не смог отправить
-                MailingLog.objects.create(
+                logs_batch.append(MailingLog(
                     mailing=mailing,
                     status="Не успешно",
                     server_response=f"Сервер отклонил отправку для {client.email} без генерации исключения."
-                )
+                ))
                 failed_count += 1
 
         except Exception as e:
             # Перехват любых ошибок
-            MailingLog.objects.create(
+            logs_batch.append(MailingLog(
                 mailing=mailing,
                 status="Не успешно",
                 server_response=f"Ошибка при отправке на {client.email}: {str(e)}"
-            )
+            ))
             failed_count += 1
+
+    # Отправляем все накопленные логи в БД одним запросом
+    if logs_batch:
+        MailingLog.objects.bulk_create(logs_batch)
 
     # Фиксируем статус в базе данных
     mailing.update_status()
