@@ -1,5 +1,8 @@
 from django.db import models
 
+from config import settings
+
+
 # Create your models here.
 
 class Client(models.Model):
@@ -7,6 +10,15 @@ class Client(models.Model):
     name = models.CharField(max_length=150, verbose_name="Ф.И.О.")
     email = models.CharField(max_length=100, unique=True)
     comment = models.TextField(blank=True, null=True, verbose_name="комментарий")
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="clients",
+        verbose_name="Владелец",
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         verbose_name = "Получатель рассылки"

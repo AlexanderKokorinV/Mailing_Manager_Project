@@ -4,6 +4,7 @@ from django.utils import timezone
 from django.db import models
 
 from clients.models import Client
+from config import settings
 
 
 # Create your models here.
@@ -12,6 +13,15 @@ class Message(models.Model):
     """Модель для представления сообщения"""
     subject = models.CharField(max_length=255, verbose_name="Тема письма")
     body = models.TextField(verbose_name="Тело письма")
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="messages",
+        verbose_name="Владелец",
+        blank=True,
+        null=True,
+    )
 
     class Meta:
         verbose_name = "Сообщение"
@@ -48,6 +58,15 @@ class Mailing(models.Model):
         Client,
         related_name="mailings",
         verbose_name="Получатели"
+    )
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="mailings",
+        verbose_name="Владелец",
+        blank=True,
+        null=True,
     )
 
     class Meta:

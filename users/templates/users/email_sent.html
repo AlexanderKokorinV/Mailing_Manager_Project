@@ -1,0 +1,23 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}Письмо отправлено{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 text-center">
+        <div class="card shadow-sm border-0 p-4">
+            <div class="card-body">
+                <div class="display-3 text-primary mb-3">✉️</div>
+                <h3 class="card-title fw-bold text-dark">Подтвердите ваш Email</h3>
+                <p class="card-text text-muted my-3">
+                    Мы отправили ссылку для активации аккаунта на указанный вами электронный адрес.
+                </p>
+                <div class="alert alert-info py-2 small border-0 shadow-inner">
+                    <strong>💡 Лайфхак для разработки:</strong> Ссылка на активацию не ушла в интернет, она напечатана прямо в вашем терминале (в окне запущенного сервера). Скопируйте её оттуда и вставьте в адресную строку браузера!
+                </div>
+                <a href="{% url 'users:login' %}" class="btn btn-outline-secondary mt-3 px-4">Перейти к авторизации</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
