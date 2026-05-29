@@ -1,0 +1,54 @@
+{% extends 'mailings/base.html' %}
+
+{% block title %}Управление пользователями{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h2 class="h1 text-dark fw-bold">Пользователи сервиса</h2>
+    <p class="text-muted">Панель менеджера для мониторинга и блокировки учетных записей.</p>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Email</th>
+                        <th>ФИО</th>
+                        <th>Страна</th>
+                        <th>Статус</th>
+                        <th class="text-end px-4">Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users_list %}
+                    <tr>
+                        <td><strong>{{ u.email }}</strong></td>
+                        <td>{{ u.first_name }} {{ u.last_name|default:"" }}</td>
+                        <td>{{ u.country|default:"<span class='text-muted small'>не указана</span>" }}</td>
+                        <td>
+                            {% if u.is_active %}
+                                <span class="badge bg-success">Активен</span>
+                            {% else %}
+                                <span class="badge bg-danger">Заблокирован</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end px-4">
+                            <!-- Кнопка меняет цвет и текст в зависимости от текущего статуса пользователя -->
+                            <a href="{% url 'users:toggle_user_active' u.pk %}" class="btn {% if u.is_active %}btn-outline-danger{% else %}btn-success{% endif %} btn-sm">
+                                {% if u.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4 text-muted">В системе пока нет зарегистрированных клиентов.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -143,8 +143,15 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 AUTH_USER_MODEL = "users.User"
 
 LOGIN_URL = "users:login"
-LOGIN_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL = "mailings:home"
 LOGOUT_REDIRECT_URL = "mailings:home"
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6379/1",
+    }
+}

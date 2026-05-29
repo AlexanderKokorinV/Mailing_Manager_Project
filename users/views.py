@@ -2,13 +2,13 @@ import secrets
 
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LoginView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView, UpdateView
+from django.views.generic import CreateView, UpdateView, ListView
 
 from users.forms import UserLoginForm, UserProfileForm, UserRegisterForm
 from users.models import User
@@ -64,3 +64,33 @@ class ProfileUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
 
     def get_object(self, queryset=None):
         return self.request.user
+
+class ManagerRequiredMixin(UserPassesTestMixin):
+    """Проверяет, является ли пользователь менеджером или админом"""
+    def test_func(self):
+        return self.request.user.groups.filter(name="Менеджеры").exists() or self.request.user.is_superuser
+
+class UserListView(ManagerRequiredMixin, ListView):
+    """Список всех пользователей для менеджера"""
+    model = User
+    template_name = "users/user_list.html"
+    context_object_name = "users_list"
+
+    def get_queryset(self):
+        # Исключаем суперпользователя
+        return super().get_queryset().exclude(is_superuser=True).order_by("-date_joined")
+
+def toggle_user_active(request, pk):
+    """Блокировка и разблокировка пользователя менеджером"""
+    if not (request.user.groups.filter(name="Менеджеры").exists() or request.user.is_superuser):
+        return redirect("mailings:home")
+
+    user = get_object_or_404(User, pk=pk)
+    user.is_active = not user.is_active
+    user.save()
+    return redirect("users:user_list")
+
+
+
+
+
