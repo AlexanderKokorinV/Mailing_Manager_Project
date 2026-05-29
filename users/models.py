@@ -29,22 +29,38 @@ class UserManager(BaseUserManager):
 
 
 class User(AbstractUser):
+    """Класс для модели профиля пользователя"""
+
     username = None
     email = models.EmailField(unique=True, verbose_name="email")
 
     phone_number = models.CharField(
-        max_length=15, verbose_name="Номер телефона", blank=True, null=True, help_text="Введите номер телефона"
+        max_length=15,
+        verbose_name="Номер телефона",
+        blank=True,
+        null=True,
+        help_text="Введите номер телефона",
     )
 
     avatar = models.ImageField(
-        upload_to="users/avatars/", verbose_name="Аватар", blank=True, null=True, help_text="Загрузите аватар"
+        upload_to="users/avatars/",
+        verbose_name="Аватар",
+        blank=True,
+        null=True,
+        help_text="Загрузите аватар",
     )
 
     country = models.CharField(
-        max_length=50, verbose_name="Страна", blank=True, null=True, help_text="Введите вашу страну"
+        max_length=50,
+        verbose_name="Страна",
+        blank=True,
+        null=True,
+        help_text="Введите вашу страну",
     )
 
-    token = models.CharField(max_length=100, verbose_name="Token", blank=True, null=True)
+    token = models.CharField(
+        max_length=100, verbose_name="Token", blank=True, null=True
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

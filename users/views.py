@@ -8,13 +8,15 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
-from django.views.generic import CreateView, UpdateView, ListView
+from django.views.generic import CreateView, ListView, UpdateView
 
 from users.forms import UserLoginForm, UserProfileForm, UserRegisterForm
 from users.models import User
 
 
 class UserRegisterView(CreateView):
+    """Контроллер регистрации пользователя"""
+
     model = User
     form_class = UserRegisterForm
     template_name = "users/register.html"
@@ -44,6 +46,7 @@ class UserRegisterView(CreateView):
 
 
 def email_verification(request, token):
+    """Функция проверки электронного адреса"""
     user = get_object_or_404(User, token=token)
     user.is_active = True
     user.token = None
@@ -52,11 +55,15 @@ def email_verification(request, token):
 
 
 class CustomLoginView(LoginView):
+    """Контроллер авторизации пользователей"""
+
     form_class = UserLoginForm
     template_name = "users/login.html"
 
 
 class ProfileUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+    """Контроллер обновления профиля пользователя"""
+
     form_class = UserProfileForm
     template_name = "users/profile.html"
     success_url = reverse_lazy("users:profile")
@@ -65,32 +72,40 @@ class ProfileUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
     def get_object(self, queryset=None):
         return self.request.user
 
+
 class ManagerRequiredMixin(UserPassesTestMixin):
     """Проверяет, является ли пользователь менеджером или админом"""
+
     def test_func(self):
-        return self.request.user.groups.filter(name="Менеджеры").exists() or self.request.user.is_superuser
+        return (
+            self.request.user.groups.filter(name="Менеджеры").exists()
+            or self.request.user.is_superuser
+        )
+
 
 class UserListView(ManagerRequiredMixin, ListView):
     """Список всех пользователей для менеджера"""
+
     model = User
     template_name = "users/user_list.html"
     context_object_name = "users_list"
 
     def get_queryset(self):
         # Исключаем суперпользователя
-        return super().get_queryset().exclude(is_superuser=True).order_by("-date_joined")
+        return (
+            super().get_queryset().exclude(is_superuser=True).order_by("-date_joined")
+        )
+
 
 def toggle_user_active(request, pk):
     """Блокировка и разблокировка пользователя менеджером"""
-    if not (request.user.groups.filter(name="Менеджеры").exists() or request.user.is_superuser):
+    if not (
+        request.user.groups.filter(name="Менеджеры").exists()
+        or request.user.is_superuser
+    ):
         return redirect("mailings:home")
 
     user = get_object_or_404(User, pk=pk)
     user.is_active = not user.is_active
     user.save()
     return redirect("users:user_list")
-
-
-
-
-

@@ -1,16 +1,16 @@
 from django.core.exceptions import ValidationError
-from django.utils import timezone
-
 from django.db import models
+from django.utils import timezone
 
 from clients.models import Client
 from config import settings
 
-
 # Create your models here.
+
 
 class Message(models.Model):
     """Модель для представления сообщения"""
+
     subject = models.CharField(max_length=255, verbose_name="Тема письма")
     body = models.TextField(verbose_name="Тело письма")
 
@@ -30,8 +30,10 @@ class Message(models.Model):
     def __str__(self):
         return self.subject
 
+
 class Mailing(models.Model):
     """Модель для реализации рассылок"""
+
     STATUS_CHOICES = [
         ("Создана", "Создана"),
         ("Запущена", "Запущена"),
@@ -42,22 +44,17 @@ class Mailing(models.Model):
     end_time = models.DateTimeField(verbose_name="Дата и время окончания отправки")
 
     status = models.CharField(
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default="Создана",
-        verbose_name="Статус"
+        max_length=20, choices=STATUS_CHOICES, default="Создана", verbose_name="Статус"
     )
 
     message = models.ForeignKey(
         Message,
         on_delete=models.CASCADE,
         related_name="mailings",
-        verbose_name="Сообщение"
+        verbose_name="Сообщение",
     )
     recipients = models.ManyToManyField(
-        Client,
-        related_name="mailings",
-        verbose_name="Получатели"
+        Client, related_name="mailings", verbose_name="Получатели"
     )
 
     owner = models.ForeignKey(
@@ -77,21 +74,27 @@ class Mailing(models.Model):
         """Валидация дат перед сохранением в базу данных"""
         super().clean()
 
-        # Проверка 1: start_time не может быть в прошлом
+        # start_time не может быть в прошлом
         if self.start_time and self.start_time < timezone.now():
-            raise ValidationError({
-                "start_time": "Дата и время начала отправки не могут быть в прошлом."
-            })
+            raise ValidationError(
+                {"start_time": "Дата и время начала отправки не могут быть в прошлом."}
+            )
 
-        # Проверка 2: start_time должен быть раньше end_time
+        # start_time должен быть раньше end_time
         if self.start_time and self.end_time and self.start_time >= self.end_time:
-            raise ValidationError({
-                "end_time": "Дата окончания рассылки должна быть строго позже даты начала."
-            })
+            raise ValidationError(
+                {
+                    "end_time": "Дата окончания рассылки должна быть строго позже даты начала."
+                }
+            )
 
     def save(self, *args, **kwargs):
-        """Переопределяет метод сохранения, чтобы принудительно запускать валидацию clean()"""
-        self.full_clean()
+        """Переопределяет метод сохранения.
+        Если в метод save() передаются конкретные поля для обновления, то валидация дат пропускается
+        """
+        if "update_fields" not in kwargs:
+            self.full_clean()
+
         super().save(*args, **kwargs)
 
     def update_status(self):
@@ -120,29 +123,27 @@ class Mailing(models.Model):
 
 class MailingLog(models.Model):
     """Модель для отслеживания попыток рассылки"""
-    STATUS_CHOICES = [
-        ("Успешно", "Успешно"),
-        ("Не успешно", "Не успешно")
-    ]
 
-    attempt_time = models.DateTimeField(auto_now_add=True, verbose_name="Дата и время попытки")
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, verbose_name="Статус")
-    server_response = models.TextField(blank=True, null=True, verbose_name="Ответ почтового сервера")
+    STATUS_CHOICES = [("Успешно", "Успешно"), ("Не успешно", "Не успешно")]
 
-    mailing = models.ForeignKey(Mailing, on_delete=models.CASCADE, related_name="logs", verbose_name="Рассылка")
+    attempt_time = models.DateTimeField(
+        auto_now_add=True, verbose_name="Дата и время попытки"
+    )
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, verbose_name="Статус"
+    )
+    server_response = models.TextField(
+        blank=True, null=True, verbose_name="Ответ почтового сервера"
+    )
+
+    mailing = models.ForeignKey(
+        Mailing, on_delete=models.CASCADE, related_name="logs", verbose_name="Рассылка"
+    )
 
     class Meta:
         verbose_name = "Попытка рассылки"
         verbose_name_plural = "Попытки рассылок"
         ordering = ["-attempt_time"]
 
-
     def __str__(self):
         return f"Попытка {self.id} -> Рассылка #{self.mailing.id} ({self.status})"
-
-
-
-
-
-
-

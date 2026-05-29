@@ -1,5 +1,3 @@
-from django.contrib.messages import success
-from django.contrib.messages.context_processors import messages
 from django.core.management import BaseCommand, CommandError
 
 from mailings.models import Mailing
@@ -11,7 +9,9 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         """Добавляем аргумент командной строки — ID рассылки"""
-        parser.add_argument("mailing_id", help="ID рассылки, которую нужно запустить", type=int)
+        parser.add_argument(
+            "mailing_id", help="ID рассылки, которую нужно запустить", type=int
+        )
 
     def handle(self, *args, **options):
         mailing_id = options["mailing_id"]

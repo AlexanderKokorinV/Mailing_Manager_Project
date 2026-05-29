@@ -39,5 +39,45 @@
         </div>
     </div>
 </div>
+<style>
+    /* Блок получателей */
+    #id_recipients {
+        display: block !important;
+        list-style-type: none !important;
+        padding: 15px !important;
+        max-height: 200px !important;
+        overflow-y: auto !important;
+        border: 1px solid #dee2e6 !important;
+        border-radius: 0.375rem !important;
+        background-color: #ffffff !important;
+        width: 100% !important;
+        height: auto !important;
+    }
 
+    /* Каждая строчка с клиентом */
+    #id_recipients li {
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+        margin-bottom: 10px !important;
+        width: 100% !important;
+    }
+
+    /* Галочка */
+    #id_recipients input[type="checkbox"] {
+        width: 1.2rem !important;
+        height: 1.2rem !important;
+        cursor: pointer !important;
+        margin: 0 !important;
+        flex-shrink: 0 !important;
+    }
+
+    /* ФИО и Email рядом с галочкой */
+    #id_recipients label {
+        cursor: pointer !important;
+        margin: 0 !important;
+        font-size: 0.95rem !important;
+        color: #212529 !important;
+    }
+</style>
 {% endblock %}

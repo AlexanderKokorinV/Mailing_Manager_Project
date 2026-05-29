@@ -1,10 +1,16 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, PasswordResetForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordResetForm,
+    UserCreationForm,
+)
 
 from users.models import User
 
 
 class UserRegisterForm(UserCreationForm):
+    """Форма регистрации пользователя"""
+
     class Meta:
         model = User
         fields = ["email"]
@@ -38,6 +44,8 @@ class UserRegisterForm(UserCreationForm):
 
 
 class UserLoginForm(AuthenticationForm):
+    """Форма аутентификации"""
+
     username = forms.EmailField(
         widget=forms.EmailInput(
             attrs={
@@ -57,6 +65,8 @@ class UserLoginForm(AuthenticationForm):
 
 
 class UserProfileForm(forms.ModelForm):
+    """Форма профиля пользователя"""
+
     class Meta:
         model = User
         fields = ["first_name", "last_name", "phone_number", "avatar", "country"]
@@ -70,20 +80,21 @@ class UserProfileForm(forms.ModelForm):
                 }
             )
 
+
 class UserPasswordResetForm(PasswordResetForm):
     """Форма восстановления пароля"""
+
     def clean_email(self):
         email = self.cleaned_data.get("email")
         if not User.objects.filter(email__iexact=email, is_active=True).exists():
-            raise forms.ValidationError("Пользователь с таким Email не найден или заблокирован.")
+            raise forms.ValidationError(
+                "Пользователь с таким Email не найден или заблокирован."
+            )
         return email
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if "email" in self.fields:
             self.fields["email"].widget.attrs.update(
-                {
-                    "class": "form-control",
-                    "placeholder": "Введите ваш Email"
-                }
+                {"class": "form-control", "placeholder": "Введите ваш Email"}
             )

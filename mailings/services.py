@@ -36,29 +36,35 @@ def execute_mailing(mailing: Mailing) -> tuple[bool, str]:
 
             if result:
                 # Успешная отправка
-                logs_batch.append(MailingLog(
-                    mailing=mailing,
-                    status = "Успешно",
-                    server_response=f"Письмо успешно отправлено на адрес {client.email}.",
-                ))
+                logs_batch.append(
+                    MailingLog(
+                        mailing=mailing,
+                        status="Успешно",
+                        server_response=f"Письмо успешно отправлено на адрес {client.email}.",
+                    )
+                )
 
                 success_count += 1
             else:
                 # Сервер принял, но не смог отправить
-                logs_batch.append(MailingLog(
-                    mailing=mailing,
-                    status="Не успешно",
-                    server_response=f"Сервер отклонил отправку для {client.email} без генерации исключения."
-                ))
+                logs_batch.append(
+                    MailingLog(
+                        mailing=mailing,
+                        status="Не успешно",
+                        server_response=f"Сервер отклонил отправку для {client.email} без генерации исключения.",
+                    )
+                )
                 failed_count += 1
 
         except Exception as e:
             # Перехват любых ошибок
-            logs_batch.append(MailingLog(
-                mailing=mailing,
-                status="Не успешно",
-                server_response=f"Ошибка при отправке на {client.email}: {str(e)}"
-            ))
+            logs_batch.append(
+                MailingLog(
+                    mailing=mailing,
+                    status="Не успешно",
+                    server_response=f"Ошибка при отправке на {client.email}: {str(e)}",
+                )
+            )
             failed_count += 1
 
     # Отправляем все накопленные логи в БД одним запросом
@@ -68,9 +74,7 @@ def execute_mailing(mailing: Mailing) -> tuple[bool, str]:
     # Фиксируем статус в базе данных
     mailing.update_status()
 
-    return True, f"Обработка завершена. Успешно отправлено: {success_count}, ошибок: {failed_count}."
-
-
-
-
-
+    return (
+        True,
+        f"Обработка завершена. Успешно отправлено: {success_count}, ошибок: {failed_count}.",
+    )

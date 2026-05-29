@@ -1,6 +1,12 @@
 from django.urls import path
 
-from clients.views import ClientCreateView, ClientListView, ClientDetailView, ClientUpdateView, ClientDeleteView
+from clients.views import (
+    ClientCreateView,
+    ClientDeleteView,
+    ClientDetailView,
+    ClientListView,
+    ClientUpdateView,
+)
 
 app_name = "clients"
 

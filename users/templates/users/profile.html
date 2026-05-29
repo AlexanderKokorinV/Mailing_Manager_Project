@@ -11,7 +11,9 @@
         
         <div class="card shadow-sm border-0">
             <div class="card-header bg-dark text-white fw-bold py-3">
-                👤 Настройки личного профиля
+                <svg width="24" height="24" fill="currentColor" class="bi bi-person-lines-fill" viewBox="0 1 16 16">
+                  <path d="M6 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6m-5 6s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zM11 3.5a.5.5 0 0 1 .5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5m.5 2.5a.5.5 0 0 0 0 1h4a.5.5 0 0 0 0-1zm2 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1zm0 3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1z"/>
+                </svg> Настройки личного профиля
             </div>
             <div class="card-body p-4">
                 <div class="row mb-4 align-items-center">
@@ -20,7 +22,10 @@
                             <img src="{{ user.avatar.url }}" alt="Аватар" class="rounded-circle border" style="width: 80px; height: 80px; object-fit: cover;">
                         {% else %}
                             <div class="bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center border" style="width: 80px; height: 80px; font-size: 2rem;">
-                                👤
+                                <svg width="60" height="60" fill="currentColor" class="bi bi-person-circle" viewBox="0 0 16 16">
+                                  <path d="M11 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/>
+                                  <path fill-rule="evenodd" d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 0-5.468 11.37C3.242 11.226 4.805 10 8 10s4.757 1.225 5.468 2.37A7 7 0 0 0 8 1"/>
+                                </svg>
                             </div>
                         {% endif %}
                     </div>

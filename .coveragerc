@@ -1,0 +1,11 @@
+[run]
+# Список папок и файлов, которые НЕ нужно учитывать при расчете покрытия
+omit =
+    *manage.py
+    *apps.py
+    *migrations*
+    *wsgi.py
+    *asgi.py
+    *tests.py
+    *run.py
+    *config/settings.py
