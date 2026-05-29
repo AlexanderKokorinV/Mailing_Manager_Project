@@ -42,7 +42,7 @@ urlpatterns = [
         name="password_reset_complete",
     ),
     path("users-list/", UserListView.as_view(), name="user_list"),
-    path("users-list/<int:pk>/toggle/>", toggle_user_active, name="toggle_user_active"),
+    path("users-list/<int:pk>/toggle/", toggle_user_active, name="toggle_user_active"),
 
     # 1. Страница ввода Email для сброса пароля
     path("password-reset/", auth_views.PasswordResetView.as_view(
