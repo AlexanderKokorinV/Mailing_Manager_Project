@@ -30,4 +30,6 @@ dev = [
     "pytest-cov (>=7.1.0,<8.0.0)"
 ]
 
+[tool.poetry.scripts]
+start = "django.core.management:execute_from_command_line"
 
