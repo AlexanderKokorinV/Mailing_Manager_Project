@@ -22,6 +22,20 @@ def main():
     except KeyboardInterrupt:
         print("\n Сервер успешно остановлен.")
 
+    # Запускаем Celery в фоновом режиме
+    print("\n[4/5] Запуск фонового планировщика автоматических отправок (Celery Beat)...")
+
+    subprocess.Popen([sys.executable, "-m", "celery", "-A", "config", "worker", "--loglevel=info", "-P",
+                      "solo"])
+    subprocess.Popen([sys.executable, "-m", "celery", "-A", "config", "beat", "--loglevel=info"])
+
+    # Запускаем локальный веб-сервер Django
+    print("\n[5/5] Запуск локального веб-сервера Django...")
+    try:
+        subprocess.run([sys.executable, "manage.py", "runserver"])
+    except KeyboardInterrupt:
+        print("\nСервер успешно остановлен.")
+
 
 if __name__ == "__main__":
     main()

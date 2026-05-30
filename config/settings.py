@@ -150,18 +150,37 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 
+#Настройка для отключения кеширования
+#CACHES = {
+#    "default": {
+#        "BACKEND": "django.core.cache.backends.dummy.DummyCache",
+#    }
+#}
+
+
+
 CACHES = {
     "default": {
-        "BACKEND": "django.core.cache.backends.dummy.DummyCache",
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/1"),
+        "TIMEOUT": 60,
     }
 }
 
 
+# Конфигурация Celery и брокера Redis
+CELERY_BROKER_URL = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/1")
+CELERY_RESULT_BACKEND = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/1")
 
-#CACHES = {
-#    "default": {
-#        "BACKEND": "django.core.cache.backends.redis.RedisCache",
-#        "LOCATION": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/1") + "?protocol=2",
-#        "TIMEOUT": 60,
-#    }
-#}
+# Расписание Celery Beat: запускать фоновую проверку каждую минуту
+from celery.schedules import crontab
+
+CELERY_BEAT_SCHEDULE = {
+    "check_and_run_mailings_every_minute": {
+        "task": "mailings.tasks.auto_check_mailings",
+        "schedule": crontab(minute="*"),  # каждую минуту
+    },
+}
+
+CELERY_TIMEZONE = "Europe/Moscow"
+CELERY_ENABLE_UTC = False
