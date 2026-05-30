@@ -77,7 +77,6 @@ def execute_mailing(mailing: Mailing) -> tuple[bool, str]:
     mailing.status = "Завершена"
     mailing.save(update_fields=["status"])
 
-
     return (
         True,
         f"Обработка завершена. Успешно отправлено: {success_count}, ошибок: {failed_count}.",

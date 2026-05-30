@@ -1,5 +1,5 @@
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from clients.models import Client
@@ -23,6 +23,9 @@ class ClientViewTestCase(TestCase):
             name="Тестовый клиент", email="test_c@test.com", owner=self.user
         )
 
+    @override_settings(
+        CACHES={"default": {"BACKEND": "django.core.cache.backends.dummy.DummyCache"}}
+    )
     def test_client_list_view(self):
         """Тест страницы списка клиентов"""
         url = reverse("clients:client_list")  # проверка urls.py

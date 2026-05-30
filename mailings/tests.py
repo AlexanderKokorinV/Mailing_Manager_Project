@@ -10,6 +10,7 @@ from django.utils import timezone
 from clients.models import Client
 from mailings.models import Mailing, MailingLog, Message
 from mailings.services import execute_mailing
+from mailings.tasks import auto_check_mailings
 
 # Create your tests here.
 
@@ -208,6 +209,39 @@ class ExecuteMailingTestCase(TestCase):
             "Ошибка при отправке на ivan@test.com: Connection timed out",
             log.server_response,
         )
+
+    @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+    def test_auto_check_mailings_task(self):
+        """Тест фоновой Celery-задачи автоматического поиска и отправки рассылок"""
+
+        now = timezone.now()
+
+        start_time = now + timezone.timedelta(seconds=30)
+
+        mailing = Mailing.objects.create(
+            start_time=start_time,
+            end_time=now + timezone.timedelta(hours=1),
+            message=self.message,
+            owner=self.user,
+        )
+        mailing.recipients.add(self.client1, self.client2)
+
+        mock_now = start_time + timezone.timedelta(seconds=1)
+
+        with (
+            patch("django.utils.timezone.now", return_value=mock_now),
+            patch("django.utils.timezone.localtime", return_value=mock_now),
+        ):
+
+            # вызов фоновой задачи Celery
+            auto_check_mailings()
+
+        # проверка, что в ящик пришли 2 письма
+        self.assertEqual(len(mail.outbox), 2)
+
+        # рассылка должна принудительно поменять статус на "Завершена"
+        mailing.refresh_from_db()  # обновление данных объекта из БД
+        self.assertEqual(mailing.status, "Завершена")
 
 
 # ----Тестирование контроллеров----
